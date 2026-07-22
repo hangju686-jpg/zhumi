@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录页面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            width: 400px;
+        }
+
+        .login-title {
+            text-align: center;
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #999;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 模态框样式 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            width: 350px;
+            text-align: center;
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        /* 滑块验证样式 */
+        .slider-container {
+            width: 100%;
+            height: 50px;
+            background: #f0f0f0;
+            border-radius: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slider-track {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.1s linear;
+        }
+
+        .slider-btn {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 50%;
+            cursor: move;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            transition: transform 0.1s ease;
+            z-index: 10;
+        }
+
+        .slider-btn:hover {
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .slider-btn.dragging {
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .slider-icon {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #667eea;
+            border-right: none;
+            border-top: none;
+            transform: rotate(-45deg);
+            margin-left: 3px;
+        }
+
+        .slider-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #666;
+            font-size: 14px;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .slider-text.success {
+            color: #4caf50;
+        }
+
+        /* 成功提示 */
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: #4caf50;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 20px;
+        }
+
+        .success-icon::after {
+            content: '';
+            width: 20px;
+            height: 40px;
+            border: 4px solid white;
+            border-left: none;
+            border-top: none;
+            transform: rotate(45deg);
+            margin-top: -5px;
+        }
+
+        .success-title {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .success-desc {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container" id="loginForm">
+        <h1 class="login-title">用户登录</h1>
+        
+        <div class="form-group">
+            <label for="phone">手机号</label>
+            <input type="tel" id="phone" placeholder="请输入手机号" maxlength="11">
+        </div>
+        
+        <div class="form-group">
+            <label for="password">密码</label>
+            <input type="password" id="password" placeholder="请输入密码">
+        </div>
+        
+        <button class="login-btn" id="loginBtn">登录</button>
+    </div>
+
+    <!-- 成功提示 -->
+    <div class="login-container success-message" id="successMessage">
+        <div class="success-icon"></div>
+        <h2 class="success-title">登录成功</h2>
+        <p class="success-desc">正在跳转...</p>
+    </div>
+
+    <!-- 验证模态框 -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <h3 class="modal-title">请完成拖动验证</h3>
+            <div class="slider-container" id="sliderContainer">
+                <div class="slider-track" id="sliderTrack"></div>
+                <div class="slider-btn" id="sliderBtn">
+                    <div class="slider-icon"></div>
+                </div>
+                <span class="slider-text" id="sliderText">拖动滑块完成验证</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM元素
+        const loginBtn = document.getElementById('loginBtn');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const sliderContainer = document.getElementById('sliderContainer');
+        const sliderBtn = document.getElementById('sliderBtn');
+        const sliderTrack = document.getElementById('sliderTrack');
+        const sliderText = document.getElementById('sliderText');
+        const loginForm = document.getElementById('loginForm');
+        const successMessage = document.getElementById('successMessage');
+        const phoneInput = document.getElementById('phone');
+        const passwordInput = document.getElementById('password');
+
+        // 滑块状态
+        let isDragging = false;
+        let startX = 0;
+        let currentX = 0;
+        const sliderWidth = sliderContainer.offsetWidth;
+        const btnWidth = sliderBtn.offsetWidth;
+        const maxDistance = sliderWidth - btnWidth;
+
+        // 点击登录按钮
+        loginBtn.addEventListener('click', function() {
+            // 表单验证
+            const phone = phoneInput.value.trim();
+            const password = passwordInput.value.trim();
+
+            if (!phone) {
+                alert('请输入手机号');
+                phoneInput.focus();
+                return;
+            }
+
+            if (!/^1[3-9]\d{9}$/.test(phone)) {
+                alert('请输入正确的手机号');
+                phoneInput.focus();
+                return;
+            }
+
+            if (!password) {
+                alert('请输入密码');
+                passwordInput.focus();
+                return;
+            }
+
+            if (password.length < 6) {
+                alert('密码长度不能少于6位');
+                passwordInput.focus();
+                return;
+            }
+
+            // 显示验证模态框
+            showModal();
+        });
+
+        // 显示模态框
+        function showModal() {
+            modalOverlay.classList.add('show');
+            resetSlider();
+        }
+
+        // 隐藏模态框
+        function hideModal() {
+            modalOverlay.classList.remove('show');
+        }
+
+        // 重置滑块
+        function resetSlider() {
+            sliderBtn.style.left = '0px';
+            sliderTrack.style.width = '0px';
+            sliderText.textContent = '拖动滑块完成验证';
+            sliderText.classList.remove('success');
+            sliderBtn.classList.remove('success');
+        }
+
+        // 鼠标/触摸事件处理
+        function handleStart(e) {
+            isDragging = true;
+            sliderBtn.classList.add('dragging');
+            startX = e.type.includes('touch') ? e.touches[0].clientX : e.clientX;
+            
+            // 添加移动和结束事件监听
+            document.addEventListener('mousemove', handleMove);
+            document.addEventListener('mouseup', handleEnd);
+            document.addEventListener('touchmove', handleMove);
+            document.addEventListener('touchend', handleEnd);
+        }
+
+        function handleMove(e) {
+            if (!isDragging) return;
+            
+            const clientX = e.type.includes('touch') ? e.touches[0].clientX : e.clientX;
+            currentX = clientX - startX;
+            
+            // 限制移动范围
+            if (currentX < 0) currentX = 0;
+            if (currentX > maxDistance) currentX = maxDistance;
+            
+            // 更新滑块位置
+            sliderBtn.style.left = currentX + 'px';
+            sliderTrack.style.width = currentX + btnWidth / 2 + 'px';
+        }
+
+        function handleEnd() {
+            isDragging = false;
+            sliderBtn.classList.remove('dragging');
+            
+            // 移除事件监听
+            document.removeEventListener('mousemove', handleMove);
+            document.removeEventListener('mouseup', handleEnd);
+            document.removeEventListener('touchmove', handleMove);
+            document.removeEventListener('touchend', handleEnd);
+            
+            // 判断是否验证成功
+            if (currentX >= maxDistance - 10) {
+                // 验证成功
+                sliderText.textContent = '验证成功';
+                sliderText.classList.add('success');
+                sliderBtn.classList.add('success');
+                
+                // 延迟后关闭模态框并显示成功消息
+                setTimeout(function() {
+                    hideModal();
+                    loginForm.style.display = 'none';
+                    successMessage.style.display = 'block';
+                    
+                    //验证成功后自动跳转到指定网址
+setTimeout(function() {
+    window.location.href = 'https://picui.ogmua.cn/s1/2026/07/22/6a6074931c7b4.webp';
+}, 2000);
+                }, 500);
+            } else {
+                // 验证失败，重置滑块
+                resetSlider();
+            }
+        }
+
+        // 添加滑块事件监听
+        sliderBtn.addEventListener('mousedown', handleStart);
+        sliderBtn.addEventListener('touchstart', handleStart);
+    </script>
+</body>    
+</html>
